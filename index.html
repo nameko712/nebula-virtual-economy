@@ -33,7 +33,7 @@
 <div id="loading" class="loading hidden"><div class="loading-box"><div class="skeleton"></div><p id="loadingText">サーバーと通信しています…</p></div></div>
 <script>
 /* ==================== 設定と状態 ==================== */
-const API_BASE = ''; // RenderでHTMLとAPIを同じサーバーから配信するため空欄
+const API_BASE = 'https://nebula-virtual-economy.onrender.com'; // 画面はGAS、API処理はRenderへ送る
 const $ = id => document.getElementById(id);
 let authMode = 'signup';                 // signup または login
 let token = localStorage.getItem('nebula_token') || '';

@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10131c">
+<title>NEBULA — Virtual Economy</title>
+<style>
+/* ==================== 基本テーマ ==================== */
+:root{font-family:Inter,"Noto Sans JP",system-ui,sans-serif;color-scheme:dark;--bg:#0b0e15;--panel:#131925;--panel2:#1a2231;--text:#edf2fa;--muted:#8995a8;--line:#293447;--accent:#8b7cff;--accent2:#5ce1c2;--danger:#ff647c;--shadow:0 18px 55px #0005}
+:root[data-theme="light"]{color-scheme:light;--bg:#f2f4f9;--panel:#fff;--panel2:#f4f6fb;--text:#182033;--muted:#667085;--line:#dfe4ee;--accent:#6655e8;--accent2:#087e69;--danger:#d93655;--shadow:0 18px 45px #26304a12}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);transition:background .42s ease,color .42s ease}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}a{color:inherit} .hidden{display:none!important}
+/* 色が切り替わる際、主要パーツにも同じトランジションを設定 */
+.sidebar,.panel,.card,.topbar,.auth-card,input,textarea,select,.nav button,.stat{transition:background .42s ease,color .42s ease,border-color .42s ease,box-shadow .42s ease}
+#authScreen{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 20% 10%,#7665ff2c,transparent 40%),radial-gradient(ellipse at 90% 90%,#36d9b52a,transparent 40%),var(--bg)}
+.auth-card{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:25px;padding:30px;box-shadow:var(--shadow)}.brand{font-weight:900;letter-spacing:.16em;font-size:13px;color:var(--accent)}h1{font-size:29px;margin:10px 0 7px}.muted{color:var(--muted)}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:13px;color:var(--muted)}input,textarea,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);outline:none}input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b7cff22}.btn{background:var(--accent);color:white;border-radius:12px;padding:11px 15px;font-weight:700}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{background:var(--danger)}.btn:disabled{opacity:.5;cursor:not-allowed}.full{width:100%}.auth-switch{display:flex;gap:8px;margin:18px 0}.auth-switch button{flex:1;padding:10px;border-radius:10px;background:var(--panel2);color:var(--muted)}.auth-switch button.active{background:var(--accent);color:white}.hint{font-size:12px;color:var(--muted);line-height:1.6}
+/* ==================== アプリのレイアウト ==================== */
+#app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.sidebar{height:100vh;position:sticky;top:0;padding:22px 15px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:20px}.logo{font-weight:950;letter-spacing:.18em;padding:7px 10px}.profile{padding:13px;background:var(--panel2);border:1px solid var(--line);border-radius:15px}.profile strong{display:block}.nav{display:grid;gap:5px}.nav button{text-align:left;background:transparent;color:var(--muted);padding:11px 12px;border-radius:11px}.nav button:hover,.nav button.active{background:#8b7cff20;color:var(--text)}.nav button span{display:inline-block;width:26px}.side-bottom{margin-top:auto;display:grid;gap:8px}.main{min-width:0;padding:24px 30px 50px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}.topbar h2{margin:0;font-size:25px}.content{animation:enter .22s ease both}@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.panel,.card,.stat{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:var(--shadow)}.card{box-shadow:none;min-width:0}.card h3{margin:0 0 7px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:20px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:6px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 12px}.section-head h3{margin:0}.market-scroll{height:calc(15 * 116px);max-height:75vh;overflow:auto;padding:2px 5px 15px 0;scroll-behavior:smooth}.product-card{display:flex;flex-direction:column;gap:8px;min-height:116px}.product-card .price{font-weight:850;color:var(--accent2)}.product-card .meta{font-size:12px;color:var(--muted)}.product-card .btn{margin-top:auto}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .btn{flex:0 0 auto}.notice{padding:12px;border-radius:12px;background:#8b7cff18;color:var(--muted);font-size:13px}.danger-text{color:var(--danger)}.skeleton{height:100px;border-radius:14px;background:linear-gradient(100deg,var(--panel2) 20%,#8b7cff20 40%,var(--panel2) 60%);background-size:200% 100%;animation:shine 1.2s infinite}@keyframes shine{to{background-position:-200% 0}}.loading{position:fixed;inset:0;background:#080b12a8;backdrop-filter:blur(5px);display:grid;place-items:center;z-index:20}.loading-box{width:min(440px,86vw);padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:18px}.editor{min-height:280px;font-family:ui-monospace,monospace;resize:vertical}.code-output{white-space:pre-wrap;min-height:80px;background:var(--panel2);padding:13px;border-radius:12px;overflow:auto}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+/* 操作の手触りを整える：hover・押下・スクロールを軽くする */
+.btn,.nav button,.card,.panel{will-change:transform}.btn{transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .2s,background .35s,color .35s}.btn:hover{filter:brightness(1.08);transform:translateY(-2px)}.btn:active{transform:translateY(0) scale(.97)}.card{transition:transform .24s ease,border-color .24s ease,background .35s ease,box-shadow .24s ease}.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 42%,var(--line));box-shadow:0 14px 34px #0002}.nav button{transition:transform .18s ease,background .25s ease,color .25s ease}.nav button:active{transform:scale(.97)}.market-scroll{overscroll-behavior:contain;scrollbar-gutter:stable}.ad-banner{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:14px;background:var(--panel2)}.stock-price{font-size:21px;font-weight:850;color:var(--accent2)}.trade-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.trade-row:last-child{border-bottom:0}.toast{position:fixed;right:22px;bottom:22px;z-index:30;max-width:min(420px,calc(100vw - 32px));padding:13px 17px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .24s ease,transform .24s ease}.toast.show{opacity:1;transform:translateY(0)}.toast.error{border-color:var(--danger)}.skeleton-line{height:16px;width:45%;border-radius:7px;background:linear-gradient(100deg,var(--panel2) 20%,#8b7cff20 40%,var(--panel2) 60%);background-size:200% 100%;animation:shine 1.2s infinite}.page-enter{animation:pageEnter .36s cubic-bezier(.2,.75,.25,1) both}@keyframes pageEnter{from{opacity:0;transform:translate3d(0,12px,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:900px){#app{grid-template-columns:1fr}.sidebar{height:auto;position:sticky;z-index:5;top:0;padding:9px 12px;border-right:0;border-bottom:1px solid var(--line)}.logo{display:none}.profile{display:none}.nav{display:flex;overflow-x:auto;gap:4px}.nav button{white-space:nowrap;padding:9px}.side-bottom{display:flex;margin:0}.side-bottom .btn{padding:8px}.main{padding:18px 14px 35px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.topbar h2{font-size:20px}.stats{grid-template-columns:1fr 1fr}.auth-card{padding:22px}}
+</style></head>
+<body>
+<!-- 未ログイン時だけ表示する認証画面 -->
+<section id="authScreen"><div class="auth-card"><div class="brand">✦ NEBULA / VIRTUAL ECONOMY</div><h1 id="authTitle">アカウントを作成</h1><p class="muted">自分だけの仮想経済圏を始めよう。</p>
+<div class="auth-switch"><button id="signupTab" class="active" type="button">新規登録</button><button id="loginTab" type="button">ログイン</button></div>
+<form id="authForm"><div class="field"><label>アカウント名（半角英数字2〜20文字）</label><input id="account" minlength="2" maxlength="20" pattern="[A-Za-z0-9]{2,20}" autocomplete="username" required></div><div class="field"><label>パスコード（5文字以上）</label><input id="password" type="password" minlength="5" autocomplete="current-password" required></div><div class="field" id="nicknameField"><label>ニックネーム</label><input id="nickname" maxlength="80" placeholder="アプリ内で表示する名前"></div><button class="btn full" id="authSubmit">アカウントを作成</button></form><p class="hint">仮想ポイント専用の学習アプリです。実際のお金や金融商品は扱いません。</p><p id="authMessage" class="hint" role="status"></p></div></section>
+<!-- 認証成功後にだけ表示するSPA本体 -->
+<div id="app" class="hidden"><aside class="sidebar"><div class="logo">✦ NEBULA</div><div class="profile"><small class="muted">SIGNED IN</small><strong id="sideNickname">---</strong><small class="muted" id="sideAccount">@---</small></div><nav class="nav" id="nav"><button data-page="home" class="active"><span>⌂</span>ホーム</button><button data-page="market"><span>▦</span>フリマ</button><button data-page="darkmarket"><span>◈</span>闇市</button><button data-page="gacha"><span>✧</span>リサイクルガチャ</button><button data-page="transfer"><span>⇄</span>送金</button><button data-page="companies"><span>▤</span>会社・株式</button><button data-page="history"><span>↺</span>取引履歴</button><button data-page="ads"><span>▣</span>広告ジャック</button><button data-page="editor"><span>⌘</span>コードエディタ</button><button data-page="settings"><span>⚙</span>設定</button></nav><div class="side-bottom"><button id="themeButton" class="btn secondary">☀ ライトモード</button><button id="logoutButton" class="btn secondary">ログアウト</button></div></aside>
+<main class="main"><header class="topbar"><div><small class="brand">VIRTUAL ECONOMY</small><h2 id="pageTitle">ホーム</h2></div><div class="row" style="flex:0 0 auto"><span class="muted" id="balanceTop">0 pt</span></div></header><section id="view" class="content"></section></main></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="loading" class="loading hidden"><div class="loading-box"><div class="skeleton"></div><p id="loadingText">サーバーと通信しています…</p></div></div>
+<script>
+/* ==================== 設定と状態 ==================== */
+const API_BASE = ''; // RenderでHTMLとAPIを同じサーバーから配信するため空欄
+const $ = id => document.getElementById(id);
+let authMode = 'signup';                 // signup または login
+let token = localStorage.getItem('nebula_token') || '';
+let me = null;                           // ログイン中ユーザー情報
+let currentPage = 'home';
+let products = [];
+let theme = localStorage.getItem('nebula_theme') || 'dark';
+let editorHistory = JSON.parse(localStorage.getItem('nebula_editor_history') || '[]');
+
+/* テーマをHTML全体に反映し、次回起動用に保存 */
+function applyTheme(){document.documentElement.dataset.theme=theme;localStorage.setItem('nebula_theme',theme);$('themeButton').textContent=theme==='dark'?'☀ ライトモード':'☾ ダークモード';}
+applyTheme();
+let activeRequests = 0;             // 同時通信が何本進んでいるかを数える。
+let loadingTimer = null;             // 短い通信でローディングがチラつかないようにするタイマー。
+function setLoading(on,text='サーバーと通信しています…'){
+  if(on){
+    activeRequests++;
+    $('loadingText').textContent=text;
+    if(activeRequests===1){
+      loadingTimer=setTimeout(()=>{$('loading').classList.remove('hidden');},180);
+    }
+    return;
+  }
+  activeRequests=Math.max(0,activeRequests-1);
+  if(activeRequests===0){
+    clearTimeout(loadingTimer);
+    loadingTimer=null;
+    $('loading').classList.add('hidden');
+  }
+}
+function money(n){return Number(n||0).toLocaleString('ja-JP')+' pt';}
+function escapeHTML(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let toastTimer=null;
+function toast(text,isError=false){
+  const el=$('toast');
+  el.textContent=text;
+  el.classList.toggle('error',isError);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3000);
+}
+async function api(path,body={},method='POST'){
+  setLoading(true);
+  try{
+    const response=await fetch(API_BASE+path,{
+      method,
+      headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
+      ...(method==='GET'?{}:{body:JSON.stringify(body)})
+    });
+    const data=await response.json().catch(()=>({error:'サーバー応答を読み取れません'}));
+    if(!response.ok)throw new Error(data.error||'通信に失敗しました');
+    return data;
+  }finally{setLoading(false);}
+}
+function message(text,isError=false){const el=$('authMessage');if(el){el.textContent=text;el.style.color=isError?'var(--danger)':'var(--accent2)';}}
+
+/* ==================== 認証画面 ==================== */
+function setAuthMode(mode){authMode=mode;$('signupTab').classList.toggle('active',mode==='signup');$('loginTab').classList.toggle('active',mode==='login');$('nicknameField').classList.toggle('hidden',mode==='login');$('authTitle').textContent=mode==='signup'?'アカウントを作成':'おかえりなさい';$('authSubmit').textContent=mode==='signup'?'アカウントを作成':'ログイン';message('');}
+$('signupTab').onclick=()=>setAuthMode('signup');$('loginTab').onclick=()=>setAuthMode('login');
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();const account=$('account').value.trim(),password=$('password').value,nickname=$('nickname').value.trim();try{const data=await api('/api/auth/'+authMode,{account,password,nickname});token=data.token;localStorage.setItem('nebula_token',token);await boot();}catch(err){message(err.message,true);}});
+async function boot(){try{const data=await api('/api/me',{},'GET');me=data.user;products=data.products||[];$('authScreen').classList.add('hidden');$('app').classList.remove('hidden');$('sideNickname').textContent=me.nickname||me.account;$('sideAccount').textContent='@'+me.account;$('balanceTop').textContent=money(me.balance);renderPage(currentPage);}catch(e){token='';localStorage.removeItem('nebula_token');$('app').classList.add('hidden');$('authScreen').classList.remove('hidden');}}
+$('logoutButton').onclick=async()=>{try{await api('/api/auth/logout',{});}catch{}token='';localStorage.removeItem('nebula_token');me=null;$('app').classList.add('hidden');$('authScreen').classList.remove('hidden');};
+$('themeButton').onclick=()=>{theme=theme==='dark'?'light':'dark';applyTheme();};
+
+/* ==================== SPAナビゲーション ==================== */
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;currentPage=b.dataset.page;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));renderPage(currentPage);});
+const titles={home:'ホーム',market:'フリマ',darkmarket:'闇市',gacha:'リサイクルガチャ',transfer:'送金',companies:'会社・株式',history:'取引履歴',ads:'広告ジャック',editor:'コードエディタ',settings:'設定'};
+function renderPage(page){
+  $('pageTitle').textContent=titles[page]||'ホーム';
+  const view=$('view');
+  view.classList.remove('page-enter');
+  view.innerHTML='';
+  const renderers={home:homePage,market:marketPage,darkmarket:darkPage,gacha:gachaPage,transfer:transferPage,companies:companyPage,history:historyPage,ads:adsPage,editor:editorPage,settings:settingsPage};
+  (renderers[page]||homePage)();
+  // Web Animations APIで画面だけをフェード・スライドさせる。ページ再読み込みはしない。
+  if(view.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    view.animate([{opacity:0,transform:'translate3d(0,12px,0)',filter:'blur(3px)'},{opacity:1,transform:'translate3d(0,0,0)',filter:'blur(0)'}],{duration:360,easing:'cubic-bezier(.2,.75,.25,1)'});
+  }else{view.classList.add('page-enter');}
+}
+function refreshHeader(){if(me){$('balanceTop').textContent=money(me.balance);$('sideNickname').textContent=me.nickname||me.account;}}
+async function refreshMe(){const d=await api('/api/me',{},'GET');me=d.user;products=d.products||[];refreshHeader();}
+function panel(title,body){return `<div class="panel"><h3>${title}</h3>${body}</div>`;}
+function homePage(){const v=$('view');v.innerHTML=`<div class="stats"><div class="stat"><small>保有ポイント</small><strong>${money(me.balance)}</strong></div><div class="stat"><small>アカウント</small><strong>@${escapeHTML(me.account)}</strong></div><div class="stat"><small>表示名</small><strong>${escapeHTML(me.nickname||me.account)}</strong></div></div><div class="grid">${panel('マーケットプレイス','<p class="muted">商品を出品・購入できます。保険付き取引では期限内の受取確認が必要です。</p><button class="btn" onclick="goPage(\'market\')">フリマを見る</button>')}${panel('P2P送金','<p class="muted">アカウント名を指定して仮想ポイントを送金します。</p><button class="btn" onclick="goPage(\'transfer\')">送金する</button>')}${panel('開発者ツール','<p class="muted">JavaScript・HTML・Pythonの学習用プレイグラウンド。</p><button class="btn" onclick="goPage(\'editor\')">開く</button>')}</div><div class="section-head"><h3>最近のマーケット商品</h3><button class="btn secondary" onclick="goPage('market')">すべて見る</button></div><div class="grid">${products.slice(0,3).map(productHTML).join('')||'<div class="empty">まだ商品がありません。</div>'}</div>`;}
+function goPage(p){currentPage=p;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));renderPage(p);}
+function productHTML(p){const sold=p.status==='SOLD_OUT'||Number(p.slots)<=0;return `<article class="card product-card"><h3>${escapeHTML(p.title)}</h3><div class="price">${money(p.price)}</div><div class="meta">出品者：${escapeHTML(p.sellerNickname||p.seller)} · 残り ${p.slots} 枠</div><div class="meta">${sold?'<strong class="danger-text">SOLD OUT</strong>':(p.insuranceEligible?'保険付き購入可':'通常商品')}</div><button class="btn" ${sold?'disabled':''} onclick="buyProduct('${p.id}')">${sold?'売り切れ':'購入する'}</button><button class="btn secondary" ${sold?'disabled':''} onclick="reportProduct('${p.id}')">通報</button></article>`;}
+function marketPage(){const v=$('view');v.innerHTML=`<div class="panel"><h3>商品を出品</h3><form id="listingForm"><div class="row"><div class="field"><label>商品名</label><input name="title" maxlength="80" required></div><div class="field"><label>価格（1〜1000兆 pt）</label><input name="price" type="number" min="1" max="1000000000000000" required></div><div class="field"><label>先着購入枠</label><input name="slots" type="number" min="1" max="10000" value="1" required></div></div><button class="btn">出品する</button></form><p class="hint">同時出品は1アカウント最大10件。保険付き購入では5%の手数料がかかります。</p></div><div class="section-head"><h3>出品一覧</h3><button class="btn secondary" onclick="loadProducts()">更新</button></div><div class="market-scroll"><div id="productGrid" class="grid">${products.map(productHTML).join('')||'<div class="empty">出品商品はありません。</div>'}</div></div>`;$('listingForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('/api/market/list',{title:f.get('title'),price:Number(f.get('price')),slots:Number(f.get('slots'))});await loadProducts();toast('出品しました');}catch(err){toast(err.message,true);}};}
+async function loadProducts(){try{await refreshMe();renderPage('market');}catch(e){toast(e.message,true);}}
+async function buyProduct(id){const insured=confirm('エスクロー保険を付けますか？\nOK：保険あり（5%手数料・期限内に受取確認）\nキャンセル：保険なし（手数料0%・即時決済）');try{const d=await api('/api/market/buy',{productId:id,insurance:insured});await refreshMe();toast(d.message);renderPage('market');}catch(e){toast(e.message,true);}}
+async function reportProduct(id){if(!confirm('この商品を通報しますか？3回以上の通報で自動非表示になります。'))return;try{const d=await api('/api/market/report',{productId:id});toast(d.message);await loadProducts();}catch(e){toast(e.message,true);}}
+function darkPage(){ $('view').innerHTML=`<div class="notice">闇市は通常マーケットと分離した、架空アイテムの実験用コーナーです。危険物・違法物・現実の商品は扱いません。</div><div class="grid" style="margin-top:15px">${panel('ミステリーボックス','<p class="muted">中身はランダムな仮想コレクションです。</p><button class="btn" onclick="gachaBuy()">1回 100 pt</button>')}${panel('リサイクル素材','<p class="muted">不要な仮想アイテムをポイントに変える機能は今後の拡張用です。</p><span class="muted">現在はガチャ画面で遊べます。</span>')}</div>`;}
+function gachaPage(){$('view').innerHTML=`<div class="panel"><h3>リサイクルガチャ</h3><p class="muted">100 ptで仮想コレクションを1回抽選します。結果はポイント残高に反映されます。</p><button class="btn" onclick="gachaBuy()">ガチャを回す（100 pt）</button><div id="gachaResult" class="notice" style="margin-top:15px">結果がここに表示されます。</div></div>`;}
+async function gachaBuy(){try{const d=await api('/api/gacha',{ });await refreshMe();const r=$('gachaResult');if(r)r.textContent='結果：'+d.result+' / '+d.message;else toast('結果：'+d.result); }catch(e){toast(e.message,true);}}
+function transferPage(){$('view').innerHTML=`<div class="panel"><h3>ユーザー間送金</h3><form id="transferForm"><div class="field"><label>送金先アカウント名</label><input name="to" pattern="[A-Za-z0-9]{2,20}" required></div><div class="field"><label>送金ポイント</label><input name="amount" type="number" min="1" required></div><button class="btn">送金する</button></form><p class="hint">送金は即時反映され、取り消せません。相手のIDをよく確認してください。</p></div>`;$('transferForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);if(!confirm(`${f.get('to')} に ${f.get('amount')} pt送金しますか？`))return;try{const d=await api('/api/transfer',{to:f.get('to'),amount:Number(f.get('amount'))});await refreshMe();toast(d.message);}catch(err){toast(err.message,true);}};}
+function companyPage(){
+  $('view').innerHTML=`
+    <div class="grid">
+      <section class="panel">
+        <h3>仮想会社を設立</h3>
+        <p class="muted">資本金を預け、創業者に初期株式1,000株が発行されます。</p>
+        <form id="companyForm">
+          <div class="field"><label>会社名</label><input name="name" maxlength="60" required></div>
+          <div class="field"><label>設立資本金（pt）</label><input name="capital" type="number" min="100" max="1000000000000000" required></div>
+          <button class="btn">会社を設立</button>
+        </form>
+      </section>
+      <section class="panel">
+        <h3>株式を売りに出す</h3>
+        <p class="muted">保有している株式のうち、まだ注文に出していない分を売却できます。</p>
+        <div id="stockSellFormArea"><div class="skeleton" style="height:150px"></div></div>
+      </section>
+    </div>
+    <div class="notice" style="margin-top:14px">株式市場は仮想シミュレーションです。株価は直近の売買価格を表示します。現実の投資・配当・換金はありません。</div>
+    <div class="section-head"><h3>会社一覧・保有株式</h3><button class="btn secondary" onclick="loadStocks()">更新</button></div>
+    <div id="stockCompanies" class="grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    <div class="section-head"><h3>株式売買板</h3><span class="muted">公開中の売却注文</span></div>
+    <div id="stockOrders" class="panel"><div class="skeleton"></div></div>`;
+  $('companyForm').onsubmit=async e=>{
+    e.preventDefault();
+    const form=new FormData(e.target);
+    try{
+      const result=await api('/api/companies/create',{name:form.get('name'),capital:Number(form.get('capital'))});
+      await refreshMe();
+      await loadStocks();
+      e.target.reset();
+      toast(result.message);
+    }catch(error){toast(error.message,true);}
+  };
+  loadStocks();
+}
+
+async function loadStocks(){
+  try{
+    const data=await api('/api/stocks',{},'GET');
+    if(currentPage!=='companies')return;
+    renderStockMarket(data);
+  }catch(error){toast(error.message,true);}
+}
+
+function renderStockMarket(data){
+  const companies=data.companies||[];
+  const orders=data.orders||[];
+  const companyBox=$('stockCompanies');
+  const sellBox=$('stockSellFormArea');
+  const orderBox=$('stockOrders');
+  if(!companyBox||!sellBox||!orderBox)return;
+
+  companyBox.innerHTML=companies.map(company=>`
+    <article class="card">
+      <div class="muted">${escapeHTML(company.founder)} が設立</div>
+      <h3>${escapeHTML(company.name)}</h3>
+      <div class="stock-price">${money(company.currentPrice)} / 株</div>
+      <div class="meta">発行株式 ${Number(company.shares).toLocaleString()}株</div>
+      <div class="meta">あなたの保有 ${Number(company.myShares).toLocaleString()}株</div>
+      <div class="meta">売却可能 ${Number(company.availableShares).toLocaleString()}株</div>
+    </article>`).join('')||'<div class="empty">会社はまだありません。最初の会社を設立してみましょう。</div>';
+
+  const owned=companies.filter(company=>Number(company.availableShares)>0);
+  sellBox.innerHTML=owned.length?`
+    <form id="stockListForm">
+      <div class="field"><label>会社</label><select name="companyId">${owned.map(c=>`<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}（売却可能 ${c.availableShares}株）</option>`).join('')}</select></div>
+      <div class="row">
+        <div class="field"><label>株数</label><input name="shares" type="number" min="1" max="1000000" value="1" required></div>
+        <div class="field"><label>1株の価格（pt）</label><input name="unitPrice" type="number" min="1" max="1000000000" required></div>
+      </div>
+      <button class="btn">売却注文を公開</button>
+    </form>`:'<div class="empty">売却できる株式がありません。会社を設立すると1,000株を保有できます。</div>';
+
+  if($('stockListForm'))$('stockListForm').onsubmit=async e=>{
+    e.preventDefault();
+    const form=new FormData(e.target);
+    try{
+      const result=await api('/api/stocks/list',{companyId:form.get('companyId'),shares:Number(form.get('shares')),unitPrice:Number(form.get('unitPrice'))});
+      await loadStocks();
+      toast(result.message);
+    }catch(error){toast(error.message,true);}
+  };
+
+  orderBox.innerHTML=orders.map(order=>`
+    <div class="trade-row">
+      <div>
+        <strong>${escapeHTML(order.companyName)}</strong>
+        <div class="meta">売り手：${escapeHTML(order.sellerNickname)} · ${Number(order.shares).toLocaleString()}株</div>
+        <div class="price">${money(order.unitPrice)} / 株 · 合計 ${money(order.total)}</div>
+      </div>
+      ${order.mine?`<button class="btn secondary" onclick="cancelStockOrder('${escapeHTML(order.id)}')">注文取消</button>`:`<button class="btn" onclick="buyStockOrder('${escapeHTML(order.id)}')">購入</button>`}
+    </div>`).join('')||'<div class="empty">現在、公開中の売却注文はありません。</div>';
+}
+
+async function buyStockOrder(orderId){
+  if(!confirm('この株式注文を購入しますか？ポイントが即時に移動します。'))return;
+  try{
+    const result=await api('/api/stocks/buy',{orderId});
+    await refreshMe();
+    await loadStocks();
+    toast(result.message);
+  }catch(error){toast(error.message,true);}
+}
+
+async function cancelStockOrder(orderId){
+  if(!confirm('この売却注文を取り消しますか？'))return;
+  try{
+    const result=await api('/api/stocks/cancel',{orderId});
+    await loadStocks();
+    toast(result.message);
+  }catch(error){toast(error.message,true);}
+}
+
+function adsPage(){
+  $('view').innerHTML=`
+    <section class="panel">
+      <div class="row" style="align-items:flex-start">
+        <div style="flex:2"><h3>週間広告ジャック</h3><p class="muted">広告を登録すると、週ごとに掲載広告が自動で切り替わります。画像は1200×600pxちょうど、PNG/JPEG/WebP、2MB以下です。</p></div>
+        <div class="notice" style="flex:1">週替わり自動ローテーション<br><strong id="adWeekKey">---</strong></div>
+      </div>
+      <div id="featuredAd"><div class="skeleton" style="height:auto;aspect-ratio:2/1"></div></div>
+    </section>
+    <section class="panel" style="margin-top:15px">
+      <h3>広告を掲載する</h3>
+      <form id="adForm">
+        <div class="field"><label>広告タイトル</label><input name="title" maxlength="70" required></div>
+        <div class="field"><label>広告画像（1200×600px / 最大2MB）</label><input name="image" type="file" accept="image/png,image/jpeg,image/webp" required></div>
+        <div id="adPreview"></div>
+        <button class="btn">広告を登録</button>
+      </form>
+    </section>
+    <div class="section-head"><h3>掲載中の広告</h3><button class="btn secondary" onclick="loadAds()">更新</button></div>
+    <div id="adList" class="grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>`;
+
+  const fileInput=$('adForm').elements.image;
+  fileInput.onchange=()=>previewAdImage(fileInput.files[0]);
+  $('adForm').onsubmit=async e=>{
+    e.preventDefault();
+    const file=fileInput.files[0];
+    if(!file)return toast('広告画像を選択してください。',true);
+    if(file.size>2*1024*1024)return toast('画像は2MB以下にしてください。',true);
+    try{
+      const dimensions=await readBrowserImageDimensions(file);
+      if(dimensions.width!==1200||dimensions.height!==600)return toast('画像サイズは1200×600pxちょうどにしてください。',true);
+      const imageData=await fileToDataURL(file);
+      const result=await api('/api/ads',{title:e.target.elements.title.value,mime:file.type,imageData});
+      e.target.reset();
+      $('adPreview').innerHTML='';
+      if(adPreviewUrl){URL.revokeObjectURL(adPreviewUrl);adPreviewUrl='';}
+      await loadAds();
+      toast(result.message);
+    }catch(error){toast(error.message,true);}
+  };
+  loadAds();
+}
+
+function fileToDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('画像ファイルを読み込めませんでした。'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function readBrowserImageDimensions(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const image=new Image();
+    image.onload=()=>{URL.revokeObjectURL(url);resolve({width:image.naturalWidth,height:image.naturalHeight});};
+    image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('画像を開けませんでした。'));};
+    image.src=url;
+  });
+}
+
+let adPreviewUrl='';
+async function previewAdImage(file){
+  const box=$('adPreview');
+  if(!box)return;
+  if(adPreviewUrl){URL.revokeObjectURL(adPreviewUrl);adPreviewUrl='';}
+  if(!file){box.innerHTML='';return;}
+  try{
+    const dims=await readBrowserImageDimensions(file);
+    adPreviewUrl=URL.createObjectURL(file);
+    box.innerHTML=`<div class="notice">画像サイズ：${dims.width}×${dims.height}px</div><img class="ad-banner" style="margin-top:10px" src="${adPreviewUrl}" alt="広告プレビュー">`;
+  }catch(error){box.textContent=error.message;}
+}
+
+async function loadAds(){
+  try{
+    const data=await api('/api/ads',{},'GET');
+    if(currentPage!=='ads')return;
+    $('adWeekKey').textContent=data.weekKey||'今週';
+    const featured=data.featured;
+    $('featuredAd').innerHTML=featured?`
+      <div style="margin-top:12px"><div class="brand">THIS WEEK'S FEATURE</div><h3>${escapeHTML(featured.title)}</h3>
+      <img class="ad-banner" src="${escapeHTML(featured.imageUrl)}" alt="${escapeHTML(featured.title)}" loading="lazy">
+      <div class="meta" style="margin-top:8px">掲載者：${escapeHTML(featured.ownerNickname)}</div></div>`:'<div class="empty">まだ広告がありません。最初の広告を登録してみましょう。</div>';
+    $('adList').innerHTML=(data.ads||[]).map(ad=>`
+      <article class="card"><img class="ad-banner" src="${escapeHTML(ad.imageUrl)}" alt="${escapeHTML(ad.title)}" loading="lazy"><h3 style="margin-top:10px">${escapeHTML(ad.title)}</h3><div class="meta">掲載者：${escapeHTML(ad.ownerNickname)}</div></article>`).join('')||'<div class="empty">掲載広告はありません。</div>';
+  }catch(error){toast(error.message,true);}
+}
+
+function historyPage(){
+  $('view').innerHTML=`<div class="section-head"><h3>取引・操作履歴</h3><button class="btn secondary" onclick="loadHistory()">更新</button></div><div id="historyList" class="panel"><div class="skeleton"></div><div class="skeleton" style="margin-top:12px"></div></div><p class="hint">直近100件の履歴を表示します。保険付き取引は期限までに「受取完了」を押してください。</p>`;
+  loadHistory();
+}
+
+const historyTypeNames={ESCROW:'保険付き購入',SALE:'商品購入',TRANSFER:'P2P送金',GACHA:'リサイクルガチャ',STOCK_ISSUE:'株式発行',STOCK_ORDER:'株式売却注文',STOCK_TRADE:'株式売買',AD:'広告登録'};
+const statusNames={PENDING:'受取待ち',COMPLETED:'完了',REFUNDED:'返金済み',OPEN:'注文公開中',FILLED:'約定済み',CANCELLED:'注文取消',ACTIVE:'掲載中'};
+function historyPageItem(item){
+  const title=item.title||historyTypeNames[item.type]||item.type;
+  const date=item.createdAt?new Date(item.createdAt).toLocaleString('ja-JP'):'日時不明';
+  const isPending=item.type==='ESCROW'&&item.status==='PENDING'&&item.buyer===me.account;
+  const detail=item.type==='TRANSFER'?`相手：${escapeHTML(item.buyer===me.account?item.seller:item.buyer)}`:
+    (item.type==='STOCK_TRADE'?`${Number(item.shareCount).toLocaleString()}株 · ${money(item.unitPrice)}/株`: (item.type==='ESCROW'||item.type==='SALE'?`相手：${escapeHTML(item.buyer===me.account?item.seller:item.buyer)}`:''));
+  return `<article class="trade-row"><div><strong>${escapeHTML(title)}</strong><div class="meta">${escapeHTML(historyTypeNames[item.type]||item.type)} · ${escapeHTML(date)}</div><div class="meta">${detail}</div><div class="meta">状態：${escapeHTML(statusNames[item.status]||item.status)}</div>${item.type==='ESCROW'&&item.status==='PENDING'?`<div class="meta">受取期限：${escapeHTML(new Date(item.deadline).toLocaleString('ja-JP'))}</div>`:''}</div><div style="text-align:right"><strong>${item.amount?money(item.amount):'—'}</strong>${item.fee?`<div class="meta">手数料・払戻 ${money(item.fee)}</div>`:''}${isPending?`<button class="btn" style="margin-top:8px" onclick="completeTrade('${escapeHTML(item.id)}')">受取完了</button>`:''}</div></article>`;
+}
+
+async function loadHistory(){
+  try{
+    const items=await api('/api/history',{},'GET');
+    if(currentPage!=='history')return;
+    $('historyList').innerHTML=items.map(historyPageItem).join('')||'<div class="empty">まだ履歴がありません。</div>';
+  }catch(error){toast(error.message,true);}
+}
+
+async function completeTrade(tradeId){
+  if(!confirm('商品を受け取ったことを確認して、出品者へポイントを渡しますか？'))return;
+  try{
+    const result=await api('/api/market/complete',{tradeId});
+    await refreshMe();
+    await loadHistory();
+    toast(result.message);
+  }catch(error){toast(error.message,true);}
+}
+
+function editorPage(){$('view').innerHTML=`<div class="panel"><h3>コードプレイグラウンド</h3><div class="field"><label>言語</label><select id="codeLang"><option>JavaScript</option><option>HTML</option><option>Python</option></select></div><textarea id="codeInput" class="editor" spellcheck="false">console.log('Hello, NEBULA!');</textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="runCode()">実行テスト</button><button class="btn secondary" onclick="saveCode()">履歴に保存</button><button class="btn secondary" onclick="showHistory()">履歴を見る</button></div><h3>実行結果</h3><pre id="codeOutput" class="code-output">ここに結果が表示されます。</pre><div id="historyBox"></div></div><p class="hint">Pythonはブラウザ内の簡易疑似実行（対応するprint文のみ）です。JavaScriptは学習用の制限付き実行、HTMLはiframeで表示します。信頼できないコードは実行しないでください。</p>`;}
+function runCode(){
+  const lang=$('codeLang').value;
+  const code=$('codeInput').value;
+  const output=$('codeOutput');
+  try{
+    if(lang==='JavaScript'){
+      // JavaScriptはWorkerで実行し、タイムアウト時にはWorkerを停止する。
+      // ページ本体のlocalStorageやDOMへ直接触れないため、アプリ側の認証情報を分離できる。
+      if(!window.Worker){output.textContent='このブラウザではWorkerが利用できません。';return;}
+      output.textContent='実行中…';
+      const workerSource=`
+        self.onmessage=function(event){
+          const userCode=event.data;
+          const lines=[];
+          const safeConsole={
+            log:(...values)=>lines.push(values.map(String).join(' ')),
+            warn:(...values)=>lines.push('[warn] '+values.map(String).join(' ')),
+            error:(...values)=>lines.push('[error] '+values.map(String).join(' '))
+          };
+          try{
+            new Function('console','"use strict";\\n'+userCode)(safeConsole);
+            self.postMessage({ok:true,text:lines.join('\\n')||'実行完了（出力なし）'});
+          }catch(error){self.postMessage({ok:false,text:'エラー：'+error.message});}
+        };
+      `;
+      const workerUrl=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+      const worker=new Worker(workerUrl);
+      let finished=false;
+      const stop=()=>{worker.terminate();URL.revokeObjectURL(workerUrl);};
+      const limit=setTimeout(()=>{
+        if(finished)return;
+        finished=true;stop();output.textContent='実行時間が長すぎるため停止しました（2秒制限）。';
+      },2000);
+      worker.onmessage=event=>{
+        if(finished)return;
+        finished=true;clearTimeout(limit);stop();output.textContent=event.data.text;
+      };
+      worker.onerror=event=>{
+        if(finished)return;
+        finished=true;clearTimeout(limit);stop();output.textContent='実行エラー：'+event.message;
+      };
+      worker.postMessage(code);
+    }else if(lang==='HTML'){
+      // HTMLはallow-scriptsのみのiframeで表示し、親ページのDOMとは分離する。
+      const frame=document.createElement('iframe');
+      frame.sandbox='allow-scripts';
+      frame.title='HTMLコードのプレビュー';
+      frame.style='width:100%;height:220px;background:white;border:1px solid var(--line);border-radius:10px';
+      output.replaceChildren(frame);
+      frame.srcdoc=code;
+    }else{
+      // Pythonはブラウザ内でprint文を読み取る学習用の疑似実行。
+      const lines=code.split('\n');
+      const printed=[];
+      for(const line of lines){
+        const match=line.match(/^\s*print\((.*)\)\s*$/);
+        if(match)printed.push(match[1].replace(/^['"]|['"]$/g,''));
+        else if(line.trim()&&!line.trim().startsWith('#'))printed.push('[疑似実行では未対応] '+line.trim());
+      }
+      output.textContent=printed.join('\n')||'疑似実行完了';
+    }
+  }catch(error){output.textContent='エラー：'+error.message;}
+}
+function saveCode(){editorHistory.unshift({lang:$('codeLang').value,code:$('codeInput').value,date:new Date().toLocaleString()});editorHistory=editorHistory.slice(0,30);localStorage.setItem('nebula_editor_history',JSON.stringify(editorHistory));toast('このブラウザに履歴を保存しました');}
+function showHistory(){const box=$('historyBox');box.innerHTML='<h3>保存履歴</h3>'+editorHistory.map((h,i)=>`<div class="card" style="margin:7px 0"><strong>${escapeHTML(h.lang)} · ${escapeHTML(h.date)}</strong><button class="btn secondary" onclick="restoreCode(${i})">読み込む</button></div>`).join('')||'<p class="muted">履歴はありません。</p>';}
+function restoreCode(i){const h=editorHistory[i];$('codeLang').value=h.lang;$('codeInput').value=h.code;}
+function settingsPage(){$('view').innerHTML=`<div class="panel"><h3>プロフィール設定</h3><form id="profileForm"><div class="field"><label>ニックネーム</label><input name="nickname" maxlength="80" value="${escapeHTML(me.nickname||'')}"></div><button class="btn">保存</button></form><p class="hint">ニックネームはフリマ出品者名などの表示に反映されます。</p></div><div class="panel" style="margin-top:14px"><h3>外観</h3><button class="btn secondary" onclick="theme=theme==='dark'?'light':'dark';applyTheme()">${theme==='dark'?'ライトモードに切り替え':'ダークモードに切り替え'}</button></div>`;$('profileForm').onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/profile',{nickname:new FormData(e.target).get('nickname')});me=d.user;refreshHeader();toast('保存しました');}catch(err){toast(err.message,true);}};}
+
+/* 起動時：トークンがあればログイン状態をサーバーで検証 */
+if(token)boot();else setAuthMode('signup');
+</script></body></html>
